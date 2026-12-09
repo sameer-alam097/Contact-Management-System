@@ -1,7 +1,7 @@
 // Backend URL. Change it in production (or set window.CMS_API before this script).
 const IS_LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
 // After deploying the backend on Render, replace the URL below with your Render backend URL (no trailing slash).
-const API_BASE = window.CMS_API || (IS_LOCAL ? 'http://localhost:8080' : 'https://YOUR-BACKEND.onrender.com');
+const API_BASE = window.CMS_API || (IS_LOCAL ? 'http://localhost:8080' : 'https://cms-backend-ol02.onrender.com');
 
 const Auth = {
   get token() { return localStorage.getItem('cms_token'); },
