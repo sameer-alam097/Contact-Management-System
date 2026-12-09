@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CMS – Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%230f172a'/%3E%3Ccircle cx='18' cy='14.5' r='4' fill='%23fff'/%3E%3Cpath d='M10.5 27c0-4.5 3.3-7 7.5-7s7.5 2.5 7.5 7z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css?v=13">
+<style>
+.banner{display:flex;gap:10px;align-items:center;background:#fef3c7;border:2px dashed #f5c451;color:#92400e;border-radius:12px;padding:10px 14px;margin-bottom:16px;font-size:14px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.toolbar .grow{flex:1;min-width:220px;position:relative}
+.toolbar .grow input{padding-left:40px}
+.toolbar .grow .i{position:absolute;left:12px;top:13px;color:var(--muted)}
+.fchips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.fchips button{border:2px solid var(--line);background:#fff;border-radius:99px;padding:5px 14px;font-weight:500;font-size:14px}
+.fchips button.on{border-color:var(--blue);background:var(--mist);color:var(--blue);font-weight:700}
+.fchips button u{text-decoration:none;opacity:.65;margin-left:4px;font-size:12px}
+textarea,select{width:100%;font:inherit;border:2px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;color:var(--ink)}
+select{height:44px;padding:0 10px}
+textarea{resize:vertical;min-height:70px}
+textarea:focus,select:focus{outline:none;border-color:var(--ink)}
+.cn{display:flex;align-items:center;gap:12px}.cn small{display:block;color:var(--muted)}
+.ico{display:flex;gap:6px;justify-content:flex-end}
+.ico button{width:34px;height:34px;border-radius:8px;border:2px solid var(--line);background:#fff;display:grid;place-items:center;color:var(--muted)}
+.ico button:hover{border-color:var(--blue);color:var(--blue)}.ico button.del:hover{border-color:#fca5a5;color:var(--err)}
+.empty{text-align:center;color:var(--muted);padding:34px 10px}
+.gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.gc{background:#fff;border:2px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.gc b{font:800 28px var(--head)}.gc .row{justify-content:space-between}
+.hide{display:none!important}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;z-index:200}
+.sec-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}.sec-h h3{margin:0}
+@media(max-width:820px){.col-hide{display:none}}
+
+/* custom dropdown */
+.dd{position:relative}
+.dd-btn{width:100%;height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px;border:2px solid var(--line);border-radius:10px;background:#fff;font:inherit;font-weight:500;text-align:left;color:var(--ink);transition:border-color .15s,box-shadow .15s}
+.dd-btn:hover{border-color:#b9c9f5}
+.dd.open .dd-btn,.dd-btn:focus-visible{border-color:var(--blue);outline:none;box-shadow:0 0 0 3px #dbe7ff}
+.dd-btn>span,.dd-list li>span{display:flex;align-items:center;gap:9px}
+.dd-btn .chev{width:18px;height:18px;color:var(--muted);transition:transform .2s}
+.dd.open .dd-btn .chev{transform:rotate(180deg);color:var(--blue)}
+.dd-list{display:none;position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:300;background:#fff;border:2px solid var(--ink);border-radius:12px;box-shadow:4px 4px 0 var(--ink);padding:6px;max-height:230px;overflow:auto;list-style:none;margin:0}
+.dd.open .dd-list{display:block;animation:ddin .12s ease-out}
+.dd-list li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px;border-radius:8px;cursor:pointer;font-weight:500}
+.dd-list li:hover{background:var(--mist)}
+.dd-list li.sel{background:var(--mist);color:var(--blue);font-weight:700}
+.dd-list li .i{width:16px;height:16px}
+.dd-dot{width:10px;height:10px;border-radius:50%;flex:none}
+@keyframes ddin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <div id="logo"></div>
+    <button class="nav on" data-v="contacts" id="nContacts"></button>
+    <button class="nav" data-v="groups" id="nGroups"></button>
+    <button class="nav" data-v="team" id="nTeam"></button>
+    <div class="sp"></div>
+    <button class="nav" id="out"></button>
+  </aside>
+  <main class="main">
+    <div class="top"><h2 id="title">Contacts</h2><div class="user"><span class="av" id="av"></span><span id="urole"></span></div></div>
+    <div class="err" id="err"></div>
+    <div class="stats" id="stats"></div>
+
+    <section id="v-contacts">
+      <div class="toolbar">
+        <div class="grow"><span id="sIc"></span><input id="q" placeholder="Search by name, phone or email" aria-label="Search contacts"></div>
+        <button class="btn" id="addC"></button>
+        <button class="btn ghost" id="imp"></button>
+        <button class="btn ghost" id="exp"></button>
+        <input type="file" id="file" accept=".csv,text/csv" class="hide">
+      </div>
+      <div class="fchips" id="fchips"></div>
+      <div class="tw"><table>
+        <thead><tr><th>NAME</th><th>PHONE</th><th class="col-hide">EMAIL</th><th>GROUP</th><th></th></tr></thead>
+        <tbody id="rows"></tbody></table></div>
+    </section>
+
+    <section id="v-groups" class="hide">
+      <div class="sec-h"><h3>Groups</h3><button class="btn sm" id="addG"></button></div>
+      <div class="gg" id="gg"></div>
+    </section>
+
+    <section id="v-team" class="hide">
+      <div class="sec-h"><h3>Employees</h3><button class="btn sm" id="addT"></button></div>
+      <div class="tw"><table>
+        <thead><tr><th>NAME</th><th>EMAIL</th><th>ROLE</th><th>STATUS</th><th></th></tr></thead>
+        <tbody id="trows"></tbody></table></div>
+    </section>
+  </main>
+</div>
+
+<script src="js/api.js?v=8"></script>
+<script>
+const $ = s => document.querySelector(s);
+const u = need();
+const isOwner = !!u && u.role === 'OWNER';
+
+const SEARCH = '<svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
+const PENCIL = '<svg class="i" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
+Object.assign(ICONS, {
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+  upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>'
+});
+const COLORS = [['#dbeafe', '#1d4ed8'], ['#ccfbf1', '#0f766e'], ['#ede9fe', '#6d28d9'], ['#fef3c7', '#b45309'], ['#fce7f3', '#be185d'], ['#e0f2fe', '#0369a1']];
+const AVC = ['#1d4ed8', '#0d9488', '#7c3aed', '#db2777', '#d97706', '#0284c7'];
+// All data lives on the server (per organization). S is just the loaded copy.
+let S = { groups: [], gid: {}, contacts: [], team: [] };
+const showErr = m => { $('#err').textContent = m; $('#err').classList.add('show'); };
+let view = 'contacts', fGroup = 'All';
+
+const gcol = g => COLORS[Math.max(0, S.groups.indexOf(g)) % COLORS.length];
+const acol = n => AVC[[...n].reduce((a, c) => a + c.charCodeAt(0), 0) % AVC.length];
+const gchip = g => { if (!g) return '<span class="chip">No group</span>'; const c = gcol(g); return `<span class="chip" style="background:${c[0]};color:${c[1]}">${esc(g)}</span>`; };
+const av = n => `<span class="av" style="background:${acol(n)}">${ic('user')}</span>`;
+function toast(m) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2200); }
+
+const HEAD = { contacts: ['book', 'Contacts'], groups: ['org', 'Groups'], team: ['shield', 'Employees'] };
+function setTitle(v) { const h = HEAD[v]; $('#title').innerHTML = `<span class="hico">${ic(h[0])}</span>${h[1]}`; }
+
+// ---------- static bits ----------
+if (u) {
+  $('#logo').innerHTML = LOGO(u.orgName || 'Organization');
+  setTitle('contacts');
+  $('#nContacts').innerHTML = ic('book') + 'Contacts';
+  $('#nGroups').innerHTML = ic('org') + 'Groups';
+  $('#urole').textContent = isOwner ? 'Organization Owner Account' : 'Employee Account';
+  $('#nTeam').innerHTML = ic('shield') + 'Employees';
+  if (!isOwner) $('#nTeam').classList.add('hide');
+  $('#out').innerHTML = ic('out') + 'Log out'; $('#out').onclick = Auth.logout;
+  $('#av').innerHTML = ic('user');
+  $('#sIc').innerHTML = SEARCH;
+  $('#addC').innerHTML = ic('userplus') + 'Add contact';
+  $('#imp').innerHTML = ic('download') + 'Import CSV';
+  $('#exp').innerHTML = ic('upload') + 'Export CSV';
+  $('#addG').innerHTML = ic('plus') + 'New group';
+  $('#addT').innerHTML = ic('userplus') + 'Add employee';
+  document.querySelectorAll('.side .nav[data-v]').forEach(b => b.onclick = () => go(b.dataset.v));
+  $('#q').oninput = renderContacts;
+  $('#addC').onclick = () => contactForm();
+  $('#addG').onclick = () => groupForm();
+  $('#addT').onclick = () => teamForm();
+  $('#exp').onclick = exportCsv;
+  $('#imp').onclick = () => $('#file').click();
+  $('#file').onchange = importCsv;
+  load();
+}
+
+async function load() {
+  try {
+    const [c, g, t] = await Promise.all([api('/api/owner/contacts'), api('/api/owner/groups'), isOwner ? api('/api/owner/team') : Promise.resolve([])]);
+    S.contacts = c; S.groups = g.map(x => x.name); S.gid = {}; g.forEach(x => { S.gid[x.name] = x.id; }); S.team = t;
+    if (fGroup !== 'All' && !S.groups.includes(fGroup)) fGroup = 'All';
+    $('#err').classList.remove('show');
+    render();
+  } catch (er) { showErr(er.message); }
+}
+
+function go(v) {
+  view = v;
+  document.querySelectorAll('.side .nav[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  ['contacts', 'groups', 'team'].forEach(x => $('#v-' + x).classList.toggle('hide', x !== v));
+  setTitle(v);
+}
+
+function render() { renderStats(); renderChips(); renderContacts(); renderGroups(); renderTeam(); }
+
+function renderStats() {
+  const act = S.team.filter(t => t.status === 'ACTIVE').length + 1;  // +1 = the owner
+  $('#stats').innerHTML = [['book', S.contacts.length, 'Total contacts'], ['org', S.groups.length, 'Groups'], ['shield', act, 'Active employees'],
+    ['clock', S.contacts.filter(c => !c.phone && !c.email).length, 'Incomplete contacts']]
+    .map(x => `<div class="stat">${ic(x[0])}<b>${x[1]}</b><span>${x[2]}</span></div>`).join('');
+}
+
+function renderChips() {
+  const all = [['All', S.contacts.length]].concat(S.groups.map(g => [g, S.contacts.filter(c => c.group === g).length]));
+  $('#fchips').innerHTML = all.map(([g, n]) => `<button type="button" class="${g === fGroup ? 'on' : ''}" data-g="${esc(g)}">${esc(g)}<u>${n}</u></button>`).join('');
+  $('#fchips').querySelectorAll('button').forEach(b => b.onclick = () => { fGroup = b.dataset.g; renderChips(); renderContacts(); });
+}
+
+function renderContacts() {
+  const k = $('#q').value.trim().toLowerCase();
+  const list = S.contacts.filter(c => (fGroup === 'All' || c.group === fGroup) && (c.name + ' ' + c.phone + ' ' + c.email).toLowerCase().includes(k))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  $('#rows').innerHTML = list.map(c => `<tr><td><div class="cn">${av(c.name)}<span><b>${esc(c.name)}</b>${c.notes ? `<small>${esc(c.notes)}</small>` : ''}</span></div></td>
+    <td>${esc(c.phone) || '—'}</td><td class="col-hide">${esc(c.email) || '—'}</td><td>${gchip(c.group)}</td>
+    <td><div class="ico"><button type="button" title="Edit" data-e="${c.id}">${PENCIL}</button><button type="button" class="del" title="Delete" data-d="${c.id}">${ic('x')}</button></div></td></tr>`).join('')
+    || `<tr><td colspan="5" class="empty">No contacts found.</td></tr>`;
+  $('#rows').querySelectorAll('[data-e]').forEach(b => b.onclick = () => contactForm(+b.dataset.e));
+  $('#rows').querySelectorAll('[data-d]').forEach(b => b.onclick = async () => {
+    const c = S.contacts.find(x => x.id === +b.dataset.d);
+    if (c && await askConfirm('Delete contact?', c.name + ' will be removed permanently.', 'Delete')) {
+      try { await api('/api/owner/contacts/' + c.id, { method: 'DELETE' }); await load(); toast('Contact deleted'); } catch (er) { toast(er.message); }
+    }
+  });
+}
+
+function renderGroups() {
+  $('#gg').innerHTML = S.groups.map(g => { const c = gcol(g); const n = S.contacts.filter(x => x.group === g).length;
+    return `<div class="gc" style="border-top:5px solid ${c[1]}"><div class="row">${gchip(g)}<button type="button" class="btn sm no" data-dg="${esc(g)}">Delete</button></div><b>${n}</b><span class="sub" style="margin:0">${n === 1 ? 'contact' : 'contacts'}</span>
+      <button type="button" class="btn sm ghost" data-vg="${esc(g)}">View contacts</button></div>`; }).join('') || '<p class="empty">No groups yet.</p>';
+  $('#gg').querySelectorAll('[data-vg]').forEach(b => b.onclick = () => { fGroup = b.dataset.vg; go('contacts'); renderChips(); renderContacts(); });
+  $('#gg').querySelectorAll('[data-dg]').forEach(b => b.onclick = async () => {
+    const g = b.dataset.dg;
+    if (await askConfirm('Delete group?', 'The group "' + g + '" will be deleted. Its contacts will stay, with no group.', 'Delete')) {
+      try { await api('/api/owner/groups/' + S.gid[g], { method: 'DELETE' }); await load(); toast('Group deleted'); } catch (er) { toast(er.message); }
+    }
+  });
+}
+
+function renderTeam() {
+  const owner = `<tr><td><div class="cn">${av(u.name || 'Organization')}<b>${esc(u.name)}</b></div></td><td>${esc(u.email || '')}</td><td><span class="chip">Owner</span></td><td><span class="chip g">Active</span></td><td></td></tr>`;
+  $('#trows').innerHTML = owner + S.team.map(t => `<tr><td><div class="cn">${av(t.name)}<b>${esc(t.name)}</b></div></td><td>${esc(t.email)}</td><td><span class="chip">${esc(t.role)}</span></td>
+    <td><span class="chip ${t.status === 'ACTIVE' ? 'g' : 'r'}">${t.status === 'ACTIVE' ? 'Active' : 'Blocked'}</span></td>
+    <td><div class="row" style="justify-content:flex-end"><button type="button" class="btn sm ghost" data-t="${t.id}">${t.status === 'ACTIVE' ? 'Block' : 'Unblock'}</button><button type="button" class="btn sm no" data-r="${t.id}">Remove</button></div></td></tr>`).join('');
+  $('#trows').querySelectorAll('[data-t]').forEach(b => b.onclick = async () => {
+    const t = S.team.find(x => x.id === +b.dataset.t);
+    try { await api('/api/owner/team/' + t.id + '/status', { method: 'PATCH', body: { status: t.status === 'ACTIVE' ? 'BLOCKED' : 'ACTIVE' } }); await load(); } catch (er) { toast(er.message); }
+  });
+  $('#trows').querySelectorAll('[data-r]').forEach(b => b.onclick = async () => {
+    const t = S.team.find(x => x.id === +b.dataset.r);
+    if (await askConfirm('Remove employee?', t.name + ' will lose access to this organization.', 'Remove')) { try { await api('/api/owner/team/' + t.id, { method: 'DELETE' }); await load(); toast('Employee removed'); } catch (er) { toast(er.message); } }
+  });
+}
+
+
+// ---------- custom dropdown ----------
+const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+function enhanceSelects(root) {
+  root.querySelectorAll('select').forEach(sel => {
+    const wrap = document.createElement('div'); wrap.className = 'dd';
+    sel.parentNode.insertBefore(wrap, sel); wrap.appendChild(sel); sel.classList.add('hide');
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'dd-btn'; btn.setAttribute('aria-haspopup', 'listbox');
+    const list = document.createElement('ul'); list.className = 'dd-list'; list.setAttribute('role', 'listbox');
+    wrap.append(btn, list);
+    const dot = o => (sel.id === 'fg' && o.value) ? `<i class="dd-dot" style="background:${gcol(o.value)[1]}"></i>` : '';
+    function paint() {
+      const cur = sel.options[sel.selectedIndex];
+      btn.innerHTML = `<span>${dot(cur)}${esc(cur.text)}</span>${CHEV}`;
+      list.innerHTML = [...sel.options].map((o, i) => `<li role="option" data-i="${i}" class="${i === sel.selectedIndex ? 'sel' : ''}"><span>${dot(o)}${esc(o.text)}</span>${i === sel.selectedIndex ? ic('check') : ''}</li>`).join('');
+    }
+    const pick = i => { sel.selectedIndex = i; sel.dispatchEvent(new Event('change')); paint(); };
+    paint();
+    btn.onclick = () => { document.querySelectorAll('.dd.open').forEach(d => { if (d !== wrap) d.classList.remove('open'); }); wrap.classList.toggle('open'); };
+    list.onclick = e => { const li = e.target.closest('li'); if (li) { pick(+li.dataset.i); wrap.classList.remove('open'); btn.focus(); } };
+    btn.onkeydown = e => {
+      if (e.key === 'ArrowDown') { e.preventDefault(); pick(Math.min(sel.options.length - 1, sel.selectedIndex + 1)); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); pick(Math.max(0, sel.selectedIndex - 1)); }
+      else if (e.key === 'Escape' && wrap.classList.contains('open')) { e.stopPropagation(); wrap.classList.remove('open'); }
+    };
+  });
+}
+document.addEventListener('click', e => { if (!e.target.closest('.dd')) document.querySelectorAll('.dd.open').forEach(d => d.classList.remove('open')); });
+
+// ---------- modal helpers ----------
+function closeM() { const e = $('#ov'); if (e) e.remove(); }
+function modal(title, body, onSave) {
+  closeM();
+  document.body.insertAdjacentHTML('beforeend', `<div class="ov" id="ov"><form class="card shadow md" id="mf" novalidate><h3>${title}</h3><div class="err" id="merr"></div>${body}
+    <div class="row" style="justify-content:flex-end;margin-top:6px"><button type="button" class="btn sm ghost" id="mc">Cancel</button><button class="btn sm" type="submit">Save</button></div></form></div>`);
+  $('#ov').onclick = e => { if (e.target.id === 'ov') closeM(); };
+  $('#mc').onclick = closeM;
+  $('#mf').onsubmit = async e => {
+    e.preventDefault();
+    const btn = $('#mf button[type=submit]'); btn.disabled = true;
+    let er;
+    try { er = await onSave(); } catch (x) { er = x.message || 'Something went wrong'; }
+    if (er) { btn.disabled = false; $('#merr').textContent = er; $('#merr').classList.add('show'); } else closeM();
+  };
+  if (window.addEyes) addEyes($('#mf'));
+  enhanceSelects($('#mf'));
+  const f = $('#mf input'); if (f) f.focus();
+}
+
+function contactForm(id) {
+  const c = id ? S.contacts.find(x => x.id === id) : { name: '', phone: '', email: '', group: S.groups[0] || '', address: '', notes: '' };
+  modal(id ? 'Edit contact' : 'Add contact', `
+    <div class="fld"><label>Name</label><input id="fn" value="${esc(c.name)}" maxlength="80"></div>
+    <div class="row"><div class="fld"><label>Phone</label><input id="fp" value="${esc(c.phone)}" maxlength="20"></div>
+    <div class="fld"><label>Email</label><input id="fe" type="email" value="${esc(c.email)}"></div></div>
+    <div class="fld"><label>Group</label><select id="fg"><option value="">No group</option>${S.groups.map(g => `<option ${g === c.group ? 'selected' : ''}>${esc(g)}</option>`).join('')}</select></div>
+    <div class="fld"><label>Address</label><input id="fa" value="${esc(c.address)}"></div>
+    <div class="fld"><label>Notes</label><textarea id="fo">${esc(c.notes)}</textarea></div>`, () => {
+    const v = { name: $('#fn').value.trim(), phone: $('#fp').value.trim(), email: $('#fe').value.trim(), group: $('#fg').value, address: $('#fa').value.trim(), notes: $('#fo').value.trim() };
+    if (!v.name) return 'Please enter a name.';
+    if (!v.phone && !v.email) return 'Enter a phone number or an email.';
+    if (v.phone && !/^[0-9 +\-]{7,15}$/.test(v.phone)) return 'Enter a valid phone number.';
+    if (v.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email)) return 'Enter a valid email.';
+    return api(id ? '/api/owner/contacts/' + id : '/api/owner/contacts', { method: id ? 'PUT' : 'POST', body: v })
+      .then(() => load()).then(() => { toast(id ? 'Contact updated' : 'Contact added'); });
+  });
+}
+
+function groupForm() {
+  modal('New group', `<div class="fld"><label>Group name</label><input id="gn" maxlength="30" placeholder="Neighbours"></div>`, () => {
+    const n = $('#gn').value.trim();
+    if (!n) return 'Please enter a group name.';
+    if (S.groups.some(g => g.toLowerCase() === n.toLowerCase())) return 'This group already exists.';
+    return api('/api/owner/groups', { method: 'POST', body: { name: n } }).then(() => load()).then(() => { toast('Group added'); });
+  });
+}
+
+function teamForm() {
+  modal('Add employee account', `<div class="fld"><label>Name</label><input id="tn"></div><div class="fld"><label>Email</label><input id="te" type="email"></div>
+    <div class="fld"><label>Position</label><select id="tr"><option>Employee</option><option>Manager</option></select></div>
+    <div class="row"><div class="fld"><label>Password</label><input id="tp" type="password" placeholder="Min 8 characters" autocomplete="new-password"></div>
+    <div class="fld"><label>Confirm</label><input id="tp2" type="password" placeholder="Repeat password" autocomplete="new-password"></div></div>`, () => {
+    const n = $('#tn').value.trim(), e = $('#te').value.trim();
+    if (!n) return 'Please enter a name.';
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) return 'Enter a valid email.';
+    if (S.team.some(t => t.email.toLowerCase() === e.toLowerCase())) return 'This email is already added.';
+    if ($('#tp').value.length < 8) return 'Password must be at least 8 characters.';
+    if ($('#tp').value !== $('#tp2').value) return 'Passwords do not match.';
+    return api('/api/owner/team', { method: 'POST', body: { name: n, email: e, role: $('#tr').value, password: $('#tp').value } })
+      .then(() => load()).then(() => { toast('Employee added'); });
+  });
+}
+
+// ---------- CSV ----------
+const csvCell = s => '"' + String(s == null ? '' : s).replace(/"/g, '""') + '"';
+function exportCsv() {
+  const rows = [['name', 'phone', 'email', 'group', 'address', 'notes']].concat(S.contacts.map(c => [c.name, c.phone, c.email, c.group, c.address, c.notes]));
+  const blob = new Blob([rows.map(r => r.map(csvCell).join(',')).join('\n')], { type: 'text/csv' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'contacts.csv'; a.click(); URL.revokeObjectURL(a.href);
+  toast('Exported ' + S.contacts.length + ' contacts');
+}
+function parseCsv(t) {
+  const out = []; let r = [], f = '', q = false;
+  for (let i = 0; i < t.length; i++) {
+    const ch = t[i];
+    if (q) { if (ch === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === ',') { r.push(f); f = ''; }
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && t[i + 1] === '\n') i++; r.push(f); f = ''; if (r.some(x => x.trim())) out.push(r); r = []; }
+    else f += ch;
+  }
+  r.push(f); if (r.some(x => x.trim())) out.push(r);
+  return out;
+}
+function importCsv() {
+  const file = $('#file').files[0]; if (!file) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    const rows = parseCsv(String(rd.result));
+    if (!rows.length) { toast('The file is empty'); return; }
+    const head = rows[0].map(x => x.trim().toLowerCase());
+    const hasHead = head.includes('name');
+    const idx = k => hasHead ? head.indexOf(k) : ['name', 'phone', 'email', 'group', 'address', 'notes'].indexOf(k);
+    const list = [];
+    rows.slice(hasHead ? 1 : 0).forEach(r => {
+      const g = k => (idx(k) >= 0 ? (r[idx(k)] || '').trim() : '');
+      if (g('name')) list.push({ name: g('name'), phone: g('phone'), email: g('email'), group: g('group'), address: g('address'), notes: g('notes') });
+    });
+    if (!list.length) { toast('No contacts found in the file'); return; }
+    api('/api/owner/contacts/import', { method: 'POST', body: { contacts: list } })
+      .then(async d => { await load(); toast('Imported ' + d.imported + ' contacts' + (d.skipped ? ' (' + d.skipped + ' skipped)' : '')); })
+      .catch(er => toast(er.message));
+  };
+  rd.readAsText(file); $('#file').value = '';
+}
+</script>
+</body>
+</html>

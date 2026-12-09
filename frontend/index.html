@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CMS – Contact Management System</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%230f172a'/%3E%3Ccircle cx='18' cy='18' r='14' fill='none' stroke='%23fff' stroke-width='1.5' opacity='.4'/%3E%3Ccircle cx='18' cy='14.5' r='4' fill='%23fff'/%3E%3Cpath d='M10.5 27c0-4.5 3.3-7 7.5-7s7.5 2.5 7.5 7z' fill='%23fff'/%3E%3Ccircle cx='27.5' cy='9.5' r='5.5' fill='%23fbbf24'/%3E%3Crect x='26.6' y='6.4' width='1.8' height='6.2' rx='.9' fill='%230f172a'/%3E%3Crect x='24.4' y='8.6' width='6.2' height='1.8' rx='.9' fill='%230f172a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0f172a; --paper:#ffffff; --mist:#eaf0ff; --sun:#fbbf24; --mint:#0d9488; --blue:#1d4ed8; --muted:#475569; --line:#e2e8f0;
+  --head:'Bricolage Grotesque','Trebuchet MS',sans-serif; --body:'DM Sans',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{min-height:100vh;font-family:var(--body);background:var(--paper);color:var(--ink);line-height:1.6;font-size:clamp(17px,1.1vw,20px)}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid #93b4f8;outline-offset:3px;border-radius:6px}
+.wrap{width:100%;max-width:none;margin:0 auto;padding:0 clamp(24px,5vw,96px)}
+h1,h2,h3{font-family:var(--head);line-height:1.08;letter-spacing:-.02em}
+
+/* nav */
+header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:68px}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--head);font-weight:800;font-size:24px;letter-spacing:-.03em}
+.logo svg{width:36px;height:36px}
+.logo .lt{display:flex;flex-direction:column;line-height:1.15}
+.logo small{font-family:var(--body);font-size:11px;font-weight:400;letter-spacing:0;color:var(--muted)}
+.menu{display:flex;gap:28px;font-weight:500;font-size:15px;color:var(--muted)}
+.menu a:hover{color:var(--ink)}
+.menu a{display:inline-flex;align-items:center;gap:7px}
+.menu a svg{width:17px;height:17px;flex:none;color:var(--blue)}
+.btn{display:inline-flex;align-items:center;justify-content:center;font-family:var(--body);font-weight:700;font-size:15px;padding:12px 22px;border-radius:12px;border:2px solid var(--ink);cursor:pointer;transition:transform .15s,background .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.dark{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.sun{background:var(--blue);border-color:var(--blue);color:#fff}
+.cta-band .btn.sun{background:var(--sun);border-color:var(--sun);color:var(--ink)}
+.btn.ghost{background:transparent;border-color:var(--blue);color:var(--blue)}
+.nav .btn{padding:9px 18px}
+.auth{display:flex;align-items:center;gap:10px}
+.auth .btn.ghost:hover{background:var(--mist)}
+@media(max-width:520px){.auth{gap:6px}.nav .btn{padding:8px 12px;font-size:14px}.logo small{display:none}}
+
+/* hero */
+.hero{min-height:calc(100vh - 68px);padding:48px clamp(24px,5vw,96px);display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:center}
+.hero h1{font-size:clamp(40px,6vw,84px);font-weight:800}
+.hero p.lead{font-size:19px;color:var(--muted);margin:22px 0 32px;max-width:30em}
+.hero .cta{display:flex;gap:14px;flex-wrap:wrap}
+
+/* live editor demo */
+.editor{background:#fff;border:2px solid var(--ink);border-radius:18px;box-shadow:10px 10px 0 var(--ink);overflow:hidden}
+.ed-bar{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--mist);border-bottom:2px solid var(--ink);font-size:14px;font-weight:700}
+.status{display:inline-flex;align-items:center;gap:8px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--sun);transition:background .2s}
+.editor.live .dot{background:var(--mint)}
+.ed-body{padding:20px}
+.ed-body label{font-size:13px;color:var(--muted);font-weight:500;display:block;margin-bottom:6px}
+.ed-body input,.ed-body textarea{width:100%;font:inherit;border:2px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper);color:var(--ink);resize:none}
+.ed-body input:focus,.ed-body textarea:focus{outline:none;border-color:var(--ink)}
+.ed-body textarea{height:76px;margin-bottom:16px}
+.ed-body input{margin-bottom:14px;font-weight:700}
+.preview{border:2px dashed var(--line);border-radius:12px;padding:16px;margin-bottom:16px;min-height:96px}
+.preview small{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}
+.preview h3{font-size:22px;margin-bottom:6px}
+.preview p{font-size:15px;color:var(--muted)}
+.editor:not(.live) .preview{opacity:.55}
+.ed-body .btn{width:100%}
+
+/* contact demo */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ed-body select{width:100%;font:inherit;border:2px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper);color:var(--ink);margin-bottom:14px;font-weight:700;height:44px}
+.ed-body input{height:44px}
+.hint{font-size:13px;color:var(--muted);margin:8px 0 0}
+.hint:empty{display:none}
+.ed-body input.search{margin:14px 0 6px;font-weight:400}
+.list{list-style:none;max-height:230px;overflow:auto;scrollbar-width:thin}
+.list li{display:flex;align-items:center;gap:12px;padding:9px 4px;border-bottom:1px solid var(--line)}
+.av svg{width:55%;height:55%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;background:var(--blue);color:#fff;flex:none}
+.list li:nth-child(3n+2) .av{background:var(--mint)}
+.list li:nth-child(3n) .av{background:#7c3aed}
+.list b{display:block;font-size:15px;line-height:1.3}
+.list span{font-size:13px;color:var(--muted)}
+.list em{margin-left:auto;font-style:normal;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--mist)}
+
+/* sections */
+section{padding:88px 0}
+.sec-head{max-width:760px;margin-bottom:48px}
+.sec-head h2{font-size:clamp(30px,4vw,46px);font-weight:700}
+.sec-head p{color:var(--muted);margin-top:14px}
+
+.features{border-top:2px solid var(--ink)}
+.feat{display:grid;grid-template-columns:260px 1fr auto;gap:32px;align-items:center;padding:30px 0;border-bottom:1px solid var(--line)}
+.feat h3{font-size:26px}
+.feat p{color:var(--muted);max-width:34em}
+.tag{font-size:13px;font-weight:700;padding:6px 12px;border-radius:99px;background:var(--mist);white-space:nowrap}
+.feat:nth-child(2) .tag{background:var(--sun)}
+.feat:nth-child(3) .tag{background:#dbeafe}
+
+.flow{background:linear-gradient(135deg,#0f172a,#1e40af);color:#fff}
+.flow .sec-head p{color:#c7d7fe}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid #3b5bb5}
+.step{padding:28px 28px 8px 0}
+.step+.step{padding-left:28px;border-left:1px solid #3b5bb5}
+.step b{display:block;font-family:var(--head);font-size:24px;margin-bottom:8px}
+.step span{color:#c7d7fe;font-size:15px}
+
+.cta-band{text-align:center}
+.cta-band h2{font-size:clamp(32px,4.4vw,52px);font-weight:800;max-width:14em;margin:0 auto 14px}
+.cta-band p{color:var(--muted);margin-bottom:30px}
+
+footer{border-top:1px solid var(--line);padding:32px 0;color:var(--muted);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+footer .logo{font-size:18px;color:var(--ink)}
+footer .logo svg{width:26px;height:26px}
+
+@media(max-width:900px){
+  .two{grid-template-columns:1fr;gap:0}
+  .logo small{font-size:10px}
+  .hero{grid-template-columns:1fr;padding-top:48px}
+  .feat{grid-template-columns:1fr;gap:10px}
+  .tag{justify-self:start}
+  .steps{grid-template-columns:1fr}
+  .step+.step{padding-left:0;border-left:0;border-top:1px solid #3b5bb5}
+  .menu{display:none}
+  .editor{box-shadow:6px 6px 0 var(--ink)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a href="#" class="logo" aria-label="CMS home">
+      <svg viewBox="0 0 36 36" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f172a"/><stop offset="1" stop-color="#1e40af"/></linearGradient></defs><rect width="36" height="36" rx="10" fill="url(#lg)"/><circle cx="18" cy="18" r="14" fill="none" stroke="#fff" stroke-width="1.5" opacity=".4"/><circle cx="18" cy="14.5" r="4" fill="#fff"/><path d="M10.5 27c0-4.5 3.3-7 7.5-7s7.5 2.5 7.5 7z" fill="#fff"/><circle cx="27.5" cy="9.5" r="5.5" fill="#fbbf24"/><rect x="26.6" y="6.4" width="1.8" height="6.2" rx=".9" fill="#0f172a"/><rect x="24.4" y="8.6" width="6.2" height="1.8" rx=".9" fill="#0f172a"/></svg>
+      <span class="lt">CMS<small>Contact Management System</small></span>
+    </a>
+    <nav class="menu" aria-label="Main">
+      <a href="#features"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Features</a>
+      <a href="#how"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg>How it works</a>
+      <a href="#start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Get started</a>
+    </nav>
+    <div class="auth"><a href="login.html" class="btn ghost">Log in</a><a href="signup.html" class="btn dark">Sign up</a></div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <div>
+      <h1>Keep every contact in one place.</h1>
+      <p class="lead">CMS is a contact management system. Save names, phone numbers and emails, sort people into groups, and find anyone in seconds.</p>
+      <div class="cta">
+        <a href="signup.html" class="btn sun">Create your account</a>
+        <a href="#how" class="btn ghost">See how it works</a>
+      </div>
+    </div>
+
+    <div class="editor" id="editor" aria-label="Live contact demo">
+      <div class="ed-bar">
+        <span>Add contact</span>
+        <span class="status"><i class="dot"></i><span id="count">3 contacts</span></span>
+      </div>
+      <div class="ed-body">
+        <div class="two">
+          <div><label for="n">Name</label><input id="n" placeholder="Aisha Khan" maxlength="40"></div>
+          <div><label for="p">Phone or email</label><input id="p" placeholder="98765 43210" maxlength="40"></div>
+        </div>
+        <label for="g">Group</label>
+        <select id="g"><option>Friends</option><option>Work</option><option>Family</option></select>
+        <button class="btn dark" id="add" type="button">Save contact</button>
+        <p class="hint" id="hint" role="status"></p>
+        <input id="q" class="search" placeholder="Search contacts" aria-label="Search contacts">
+        <ul class="list" id="list"></ul>
+      </div>
+    </div>
+  </div>
+
+  <section id="features">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Everything you need to manage your contacts.</h2>
+        <p>Built for people tired of numbers scattered across notebooks and phones.</p>
+      </div>
+      <div class="features">
+        <div class="feat"><h3>Contact profiles</h3><p>Save a name, phone, email, address and notes for each person. Edit or delete them any time.</p><span class="tag">Contacts</span></div>
+        <div class="feat"><h3>Groups and search</h3><p>Sort people into groups like Friends, Work or Family. Type a name or number and find them instantly.</p><span class="tag">Organize</span></div>
+        <div class="feat"><h3>Import and export</h3><p>Bring in contacts from a CSV file, or download your full list as a backup. Your data stays yours.</p><span class="tag">Backup</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="flow" id="how">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>From scattered numbers to one tidy list.</h2>
+        <p>Set up once, then it takes seconds.</p>
+      </div>
+      <div class="steps">
+        <div class="step"><b>1. Add</b><span>Enter a name and a phone number or email. Add more details if you want.</span></div>
+        <div class="step"><b>2. Organize</b><span>Put each person in a group so your list stays easy to scan.</span></div>
+        <div class="step"><b>3. Find</b><span>Search by name or number and reach the right person quickly.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-band" id="start">
+    <div class="wrap">
+      <h2>Start managing your contacts today.</h2>
+      <p>Free to try. Add your first contact in under a minute.</p>
+      <a href="signup.html" class="btn sun">Create your account</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="logo">
+      <svg viewBox="0 0 36 36" aria-hidden="true"><defs><linearGradient id="lf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f172a"/><stop offset="1" stop-color="#1e40af"/></linearGradient></defs><rect width="36" height="36" rx="10" fill="url(#lf)"/><circle cx="18" cy="18" r="14" fill="none" stroke="#fff" stroke-width="1.5" opacity=".4"/><circle cx="18" cy="14.5" r="4" fill="#fff"/><path d="M10.5 27c0-4.5 3.3-7 7.5-7s7.5 2.5 7.5 7z" fill="#fff"/><circle cx="27.5" cy="9.5" r="5.5" fill="#fbbf24"/><rect x="26.6" y="6.4" width="1.8" height="6.2" rx=".9" fill="#0f172a"/><rect x="24.4" y="8.6" width="6.2" height="1.8" rx=".9" fill="#0f172a"/></svg>
+      <span class="lt">CMS<small>Contact Management System</small></span>
+    </span>
+    <span>© 2026 CMS. Contact Management System.</span>
+  </div>
+</footer>
+
+<script>
+  const list=document.getElementById('list'), hint=document.getElementById('hint'), count=document.getElementById('count');
+  const n=document.getElementById('n'), p=document.getElementById('p'), g=document.getElementById('g'), q=document.getElementById('q');
+  let people=[{n:'Rahul Verma',p:'rahul@mail.com',g:'Work'},{n:'Priya Das',p:'98765 43210',g:'Friends'},{n:'Mom',p:'99887 76655',g:'Family'}];
+  function render(){
+    const k=q.value.trim().toLowerCase();
+    const shown=people.filter(x=>(x.n+x.p).toLowerCase().includes(k));
+    list.innerHTML='';
+    shown.forEach(x=>{
+      const li=document.createElement('li');
+      const av=document.createElement('div'); av.className='av'; av.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>';
+      const box=document.createElement('div');
+      const b=document.createElement('b'); b.textContent=x.n;
+      const sp=document.createElement('span'); sp.textContent=x.p;
+      box.append(b,sp);
+      const em=document.createElement('em'); em.textContent=x.g;
+      li.append(av,box,em); list.append(li);
+    });
+    if(!shown.length){const li=document.createElement('li'); li.textContent='No contact found.'; list.append(li);}
+    count.textContent=people.length+(people.length===1?' contact':' contacts');
+  }
+  document.getElementById('add').addEventListener('click',()=>{
+    if(!n.value.trim()||!p.value.trim()){hint.textContent='Enter a name and a phone or email.';return;}
+    people.unshift({n:n.value.trim(),p:p.value.trim(),g:g.value});
+    hint.textContent='Saved '+n.value.trim()+'.';
+    n.value='';p.value='';q.value='';render();
+  });
+  q.addEventListener('input',render);
+  render();
+</script>
+</body>
+</html>

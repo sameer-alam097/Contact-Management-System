@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CMS – Organizations</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%230f172a'/%3E%3Ccircle cx='18' cy='18' r='14' fill='none' stroke='%23fff' stroke-width='1.5' opacity='.4'/%3E%3Ccircle cx='18' cy='14.5' r='4' fill='%23fff'/%3E%3Cpath d='M10.5 27c0-4.5 3.3-7 7.5-7s7.5 2.5 7.5 7z' fill='%23fff'/%3E%3Ccircle cx='27.5' cy='9.5' r='5.5' fill='%23fbbf24'/%3E%3Crect x='26.6' y='6.4' width='1.8' height='6.2' rx='.9' fill='%230f172a'/%3E%3Crect x='24.4' y='8.6' width='6.2' height='1.8' rx='.9' fill='%230f172a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css?v=13">
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <div id="logo"></div>
+    <button class="nav on" id="navOrg"></button>
+    <div class="sp"></div>
+    <button class="nav" id="out"></button>
+  </aside>
+  <main class="main">
+    <div class="top"><h2><span class="hico" id="hico"></span>Admin Dashboard</h2><div class="user"><span class="av" id="topav"></span><span id="uname"></span></div></div>
+    <div class="err" id="err"></div>
+    <div class="stats" id="stats"></div>
+    <div class="card" style="margin-bottom:16px"><h3>Pending requests</h3><div id="pending"></div></div>
+    <div class="note" id="note"></div>
+    <div class="tw"><table>
+      <thead><tr><th>ORGANIZATION</th><th>TYPE</th><th>ORGANIZATION EMAIL</th><th>CONTACTS</th><th>STATUS</th><th></th></tr></thead>
+      <tbody id="rows"></tbody></table></div>
+  </main>
+</div>
+<script src="js/api.js?v=8"></script>
+<script>
+const $ = s => document.querySelector(s);
+const u = need('CMS_TEAM');
+if (u) {
+  Object.assign(ICONS, { trash: '<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/>' });
+  $('#logo').innerHTML = LOGO('Admin');
+  $('#navOrg').innerHTML = ic('shield') + 'Organizations';
+  $('#hico').innerHTML = ic('shield');
+  $('#out').innerHTML = ic('out') + 'Log out'; $('#out').onclick = Auth.logout;
+  $('#uname').textContent = 'Admin Account'; $('#topav').innerHTML = ic('user');
+  $('#note').innerHTML = ic('shield') + '<span>Organizations\' contact data stays private. Admin only sees the total <b>count</b>.</span>';
+  load();
+}
+let ORGS = [];
+const chip = s => ({ APPROVED: 'g', PENDING: 'y' }[s] || 'r');
+async function load() {
+  try {
+    const [s, list] = await Promise.all([api('/api/cms/stats'), api('/api/cms/organizations')]);
+    ORGS = list;
+    $('#stats').innerHTML = [['org', s.total, 'Total organizations'], ['clock', s.pending, 'Pending'], ['check', s.approved, 'Approved'], ['lock', s.blocked, 'Blocked']]
+      .map(x => `<div class="stat">${ic(x[0])}<b>${x[1]}</b><span>${x[2]}</span></div>`).join('');
+    const p = list.filter(o => o.status === 'PENDING');
+    $('#pending').innerHTML = p.map(o => `<div class="fu"><span class="who"><span class="av">${ic('user')}</span><span><b>${esc(o.name)}</b><br><small>${esc(o.type)} · ${esc(o.ownerEmail)}</small></span></span>
+      <span class="row"><button class="btn sm ghost" onclick="showD(${o.id})">${ic('eye')}View details</button><button class="btn sm ok" onclick="setS(${o.id},'APPROVED')">${ic('check')}Approve</button><button class="btn sm no" onclick="setS(${o.id},'REJECTED')">${ic('x')}Reject</button></span></div>`).join('')
+      || '<p class="sub" style="margin:0">No pending requests.</p>';
+    $('#rows').innerHTML = list.map(o => `<tr><td><b>${esc(o.name)}</b></td><td>${esc(o.type)}</td><td>${esc(o.ownerEmail)}</td><td>${o.contacts}</td>
+      <td><span class="chip ${chip(o.status)}">${o.status.charAt(0) + o.status.slice(1).toLowerCase()}</span></td>
+      <td><span class="row"><button class="btn sm ghost" onclick="showD(${o.id})">${ic('eye')}Details</button>${o.status === 'APPROVED' ? `<button class="btn sm ghost" onclick="setS(${o.id},'BLOCKED')">Block</button>` : o.status === 'BLOCKED' ? `<button class="btn sm ghost" onclick="setS(${o.id},'APPROVED')">Unblock</button>` : ''}<button class="btn sm no" onclick="delO(${o.id})">${ic('trash')}Delete</button></span></td></tr>`).join('');
+  } catch (er) { $('#err').textContent = er.message; $('#err').classList.add('show'); }
+}
+function closeD() { const e = $('#ov'); if (e) e.remove(); }
+function showD(id) {
+  closeD();
+  const o = ORGS.find(x => x.id === id); if (!o) return;
+  const d = o.createdAt ? new Date(o.createdAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
+  const rows = [['Organization name', o.name], ['Type', o.type], ['Contact person', o.ownerName], ['Phone', o.ownerPhone],
+    ['Official email', o.ownerEmail], ['Registered on', d], ['Total contacts', o.status === 'PENDING' ? '—' : o.contacts]];
+  const pend = o.status === 'PENDING';
+  document.body.insertAdjacentHTML('beforeend', `<div class="ov" id="ov" onclick="if(event.target.id==='ov')closeD()"><div class="card shadow md">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px"><h3 style="margin:0">${esc(o.name)}</h3><span class="chip ${chip(o.status)}">${o.status.charAt(0) + o.status.slice(1).toLowerCase()}</span></div>
+    ${rows.map(r => `<div class="dr"><span>${r[0]}</span><b>${esc(r[1])}</b></div>`).join('')}
+    <div class="row" style="margin-top:16px;justify-content:flex-end">${pend ? `<button class="btn sm ok" onclick="setS(${o.id},'APPROVED')">${ic('check')}Approve</button><button class="btn sm no" onclick="setS(${o.id},'REJECTED')">${ic('x')}Reject</button>` : ''}<button class="btn sm no" onclick="delO(${o.id})">${ic('trash')}Delete</button><button class="btn sm ghost" onclick="closeD()">Close</button></div></div></div>`);
+}
+async function delO(id) {
+  const o = ORGS.find(x => x.id === id); if (!o) return;
+  if (!(await askConfirm('Delete "' + o.name + '"?', 'This permanently deletes the organization with all its contacts, groups and employee accounts. This cannot be undone.', 'Delete'))) return;
+  closeD();
+  try { await api('/api/cms/organizations/' + id, { method: 'DELETE' }); load(); }
+  catch (er) { $('#err').textContent = er.message; $('#err').classList.add('show'); }
+}
+async function setS(id, status) {
+  closeD();
+  try { await api(`/api/cms/organizations/${id}/status`, { method: 'PATCH', body: { status } }); load(); }
+  catch (er) { $('#err').textContent = er.message; $('#err').classList.add('show'); }
+}
+</script>
+</body>
+</html>
