@@ -138,3 +138,28 @@ if (document.querySelector('.auth') && !document.querySelector('.topbar')) {
   };
   window.addEyes();
 })();
+
+// Mobile dashboard: logo + company name on top, all options inside a hamburger menu
+(function () {
+  const init = () => {
+    const side = document.querySelector('.side');
+    if (!side || side.querySelector('.mtog')) return;
+    const MENU = '<path d="M4 7h16M4 12h16M4 17h16"/>';
+    const CLOSE = '<path d="M18 6 6 18M6 6l12 12"/>';
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'mtog'; b.setAttribute('aria-label', 'Open menu'); b.setAttribute('aria-expanded', 'false');
+    const set = open => {
+      side.classList.toggle('open', open);
+      b.setAttribute('aria-expanded', open);
+      b.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      b.innerHTML = `<svg class="i" viewBox="0 0 24 24">${open ? CLOSE : MENU}</svg>`;
+    };
+    set(false);
+    b.onclick = e => { e.stopPropagation(); set(!side.classList.contains('open')); };
+    side.addEventListener('click', e => { if (e.target.closest('.nav')) set(false); });
+    document.addEventListener('click', e => { if (!side.contains(e.target)) set(false); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') set(false); });
+    side.appendChild(b);
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();

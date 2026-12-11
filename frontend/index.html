@@ -72,6 +72,24 @@ header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.95);backdro
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .ed-body select{width:100%;font:inherit;border:2px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper);color:var(--ink);margin-bottom:14px;font-weight:700;height:44px}
 .ed-body input{height:44px}
+/* custom group dropdown (same look as the dashboard) */
+.dd{position:relative;margin-bottom:14px}
+.dd select{display:none}
+.dd-btn{width:100%;height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px;border:2px solid var(--line);border-radius:10px;background:var(--paper);font:inherit;font-weight:700;text-align:left;color:var(--ink);cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.dd-btn:hover{border-color:#b9c9f5}
+.dd.open .dd-btn,.dd-btn:focus-visible{border-color:var(--blue);outline:none;box-shadow:0 0 0 3px #dbe7ff}
+.dd-btn>span,.dd-list li>span{display:flex;align-items:center;gap:10px}
+.dd-chev{width:18px;height:18px;flex:none;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.dd.open .dd-chev{transform:rotate(180deg);stroke:var(--blue)}
+.dd-list{display:none;position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:50;background:var(--paper);border:2px solid var(--ink);border-radius:12px;box-shadow:4px 4px 0 var(--ink);padding:6px;list-style:none;margin:0}
+.dd.open .dd-list{display:block;animation:ddin .12s ease-out}
+.dd-list li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px;border-radius:8px;cursor:pointer;font-weight:500;font-size:15px}
+.dd-list li:hover,.dd-list li.act{background:var(--mist)}
+.dd-list li.sel{color:var(--blue);font-weight:700}
+.dd-check{width:16px;height:16px;fill:none;stroke:var(--blue);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.dd-dot{width:10px;height:10px;border-radius:50%;flex:none}
+@keyframes ddin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.list em.g-Friends{background:#ccfbf1;color:#0f766e}.list em.g-Work{background:#dbeafe;color:#1d4ed8}.list em.g-Family{background:#ede9fe;color:#6d28d9}
 .hint{font-size:13px;color:var(--muted);margin:8px 0 0}
 .hint:empty{display:none}
 .ed-body input.search{margin:14px 0 6px;font-weight:400}
@@ -168,8 +186,8 @@ footer .logo svg{width:26px;height:26px}
           <div><label for="n">Name</label><input id="n" placeholder="Aisha Khan" maxlength="40"></div>
           <div><label for="p">Phone or email</label><input id="p" placeholder="98765 43210" maxlength="40"></div>
         </div>
-        <label for="g">Group</label>
-        <select id="g"><option>Friends</option><option>Work</option><option>Family</option></select>
+        <label id="gl">Group</label>
+        <div class="dd" id="gdd"><select id="g"><option>Friends</option><option>Work</option><option>Family</option></select></div>
         <button class="btn dark" id="add" type="button">Save contact</button>
         <p class="hint" id="hint" role="status"></p>
         <input id="q" class="search" placeholder="Search contacts" aria-label="Search contacts">
@@ -240,7 +258,7 @@ footer .logo svg{width:26px;height:26px}
       const b=document.createElement('b'); b.textContent=x.n;
       const sp=document.createElement('span'); sp.textContent=x.p;
       box.append(b,sp);
-      const em=document.createElement('em'); em.textContent=x.g;
+      const em=document.createElement('em'); em.textContent=x.g; em.className='g-'+x.g;
       li.append(av,box,em); list.append(li);
     });
     if(!shown.length){const li=document.createElement('li'); li.textContent='No contact found.'; list.append(li);}
@@ -254,6 +272,38 @@ footer .logo svg{width:26px;height:26px}
   });
   q.addEventListener('input',render);
   render();
+
+  // custom group dropdown
+  (function(){
+    const wrap=document.getElementById('gdd'), COL={Friends:'#0d9488',Work:'#1d4ed8',Family:'#7c3aed'};
+    const btn=document.createElement('button'); btn.type='button'; btn.className='dd-btn';
+    btn.setAttribute('aria-haspopup','listbox'); btn.setAttribute('aria-expanded','false'); btn.setAttribute('aria-labelledby','gl');
+    const ul=document.createElement('ul'); ul.className='dd-list'; ul.setAttribute('role','listbox'); ul.id='glist';
+    btn.setAttribute('aria-controls','glist');
+    wrap.append(btn,ul);
+    let act=g.selectedIndex;
+    const dot=t=>'<i class="dd-dot" style="background:'+(COL[t]||'#94a3b8')+'"></i>';
+    const CHK='<svg class="dd-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>';
+    function paint(){
+      const t=g.options[g.selectedIndex].text;
+      btn.innerHTML='<span>'+dot(t)+t+'</span><svg class="dd-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>';
+      ul.innerHTML=[...g.options].map((o,i)=>'<li role="option" aria-selected="'+(i===g.selectedIndex)+'" data-i="'+i+'" class="'+(i===g.selectedIndex?'sel ':'')+(i===act?'act':'')+'"><span>'+dot(o.text)+o.text+'</span>'+(i===g.selectedIndex?CHK:'')+'</li>').join('');
+    }
+    const open=v=>{wrap.classList.toggle('open',v); btn.setAttribute('aria-expanded',v); if(v){act=g.selectedIndex; paint();}};
+    const pick=i=>{g.selectedIndex=i; g.dispatchEvent(new Event('change')); paint();};
+    btn.addEventListener('click',()=>open(!wrap.classList.contains('open')));
+    ul.addEventListener('click',e=>{const li=e.target.closest('li'); if(li){pick(+li.dataset.i); open(false); btn.focus();}});
+    btn.addEventListener('keydown',e=>{
+      const isOpen=wrap.classList.contains('open'), last=g.options.length-1;
+      if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+        e.preventDefault(); const d=e.key==='ArrowDown'?1:-1;
+        if(isOpen){act=Math.min(last,Math.max(0,act+d)); paint();} else pick(Math.min(last,Math.max(0,g.selectedIndex+d)));
+      } else if((e.key==='Enter'||e.key===' ')&&isOpen){e.preventDefault(); pick(act); open(false);}
+      else if(e.key==='Escape'&&isOpen){e.preventDefault(); open(false);}
+    });
+    document.addEventListener('click',e=>{if(!wrap.contains(e.target)) open(false);});
+    paint();
+  })();
 </script>
 </body>
 </html>
