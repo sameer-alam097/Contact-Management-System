@@ -15,6 +15,8 @@ public class Organization {
     @Enumerated(EnumType.STRING) @Column(nullable = false, length = 20)
     private OrgStatus status = OrgStatus.PENDING;
     private LocalDateTime createdAt = LocalDateTime.now();
+    /** When this PENDING organization is approved automatically. Admin can still approve or reject before that. */
+    private LocalDateTime autoApproveAt;
 
     public Long getId() { return id; }
     public String getName() { return name; }
@@ -24,4 +26,6 @@ public class Organization {
     public OrgStatus getStatus() { return status; }
     public void setStatus(OrgStatus status) { this.status = status; }
     public LocalDateTime getCreatedAt() { return createdAt; }
+    public LocalDateTime getAutoApproveAt() { return autoApproveAt; }
+    public void setAutoApproveAt(LocalDateTime autoApproveAt) { this.autoApproveAt = autoApproveAt; }
 }

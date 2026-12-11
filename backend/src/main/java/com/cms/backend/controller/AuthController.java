@@ -10,7 +10,9 @@ import jakarta.validation.Valid;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
+import java.time.LocalDateTime;
 import java.util.Map;
+import java.util.concurrent.ThreadLocalRandom;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -38,6 +40,8 @@ public class AuthController {
         Organization o = new Organization();
         o.setName(r.orgName().trim());
         o.setType(r.orgType().trim());
+        // approved automatically after 10 to 30 seconds (Admin can still approve or reject sooner)
+        o.setAutoApproveAt(LocalDateTime.now().plusSeconds(ThreadLocalRandom.current().nextInt(10, 31)));
         o = orgs.save(o);
 
         AppUser u = new AppUser();
@@ -49,7 +53,7 @@ public class AuthController {
         u.setOrganization(o);
         users.save(u);
 
-        return Map.of("message", "Request submitted. You can log in once Admin approves it.");
+        return Map.of("message", "Request submitted. Your organization will be approved automatically in about 10 to 30 seconds. Then you can log in.");
     }
 
     @PostMapping("/login")
@@ -62,8 +66,14 @@ public class AuthController {
             throw new ApiException(403, "USER_BLOCKED", "Your account is blocked. Please contact your Organization Owner account.");
 
         if (u.getRole() != Role.CMS_TEAM) {
+            Organization org = u.getOrganization();
+            if (org.getStatus() == OrgStatus.PENDING && org.getAutoApproveAt() != null
+                    && !org.getAutoApproveAt().isAfter(LocalDateTime.now())) {
+                org.setStatus(OrgStatus.APPROVED);
+                orgs.save(org);
+            }
             switch (u.getOrganization().getStatus()) {
-                case PENDING -> throw new ApiException(403, "ORG_PENDING", "Approval pending. You can log in once Admin approves your organization.");
+                case PENDING -> throw new ApiException(403, "ORG_PENDING", "Approval pending. It is approved automatically within 10 to 30 seconds, please try again shortly.");
                 case REJECTED -> throw new ApiException(403, "ORG_REJECTED", "Your organization's request was rejected.");
                 case BLOCKED -> throw new ApiException(403, "ORG_BLOCKED", "Your organization is blocked. Please contact Admin.");
                 default -> { }

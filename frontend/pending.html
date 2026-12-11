@@ -13,7 +13,7 @@
   <div id="logo" style="display:flex;justify-content:center"></div>
   <div class="big" id="ic"></div>
   <h2 style="margin:0 0 6px">Approval pending</h2>
-  <p class="sub" style="margin:0">Your organization's request is with the Admin.</p>
+  <p class="sub" style="margin:0">Your organization will be approved automatically in about 10 to 30 seconds.</p>
   <div class="steps" id="steps"></div>
   <a class="btn ghost" href="login.html">Back to login</a>
 </div></div>
@@ -21,10 +21,19 @@
 <script>
 document.querySelector('#logo').innerHTML = LOGO();
 document.querySelector('#ic').innerHTML = ic('clock');
-document.querySelector('#steps').innerHTML =
-  `<div class="done">${ic('check')}Request submitted</div>` +
-  `<div class="wait">${ic('clock')}Admin approval pending</div>` +
-  `<div class="wait">${ic('clock')}Your account opens after approval</div>`;
+const steps = document.querySelector('#steps');
+let left = 30;
+function draw() {
+  const ready = left <= 0;
+  steps.innerHTML =
+    `<div class="done">${ic('check')}Request submitted</div>` +
+    (ready
+      ? `<div class="done">${ic('check')}Approved. You can log in now</div>`
+      : `<div class="wait">${ic('clock')}Approving automatically (about ${left} sec)</div>`) +
+    `<div class="${ready ? 'done' : 'wait'}">${ic(ready ? 'check' : 'clock')}Your account opens after approval</div>`;
+}
+draw();
+const timer = setInterval(() => { left--; draw(); if (left <= 0) clearInterval(timer); }, 1000);
 </script>
 </body>
 </html>
